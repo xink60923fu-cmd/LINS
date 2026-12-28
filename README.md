@@ -6,7 +6,7 @@
 
 ## 下载安装包
 
-请前往本仓库右侧 **[Releases](../../releases)** 页面下载 0.5.4 发行版安装包：
+请前往本仓库右侧 **[Releases](../../releases)** 页面下载 `v0.5.4` 发行版安装包：
 - Windows 安装版：`AIHub-0.5.4-Setup.exe`（`AI聚合工作台-0.5.4-安装版.exe`）
 - Windows 便携版：`AIHub-0.5.4-Portable.exe`（`AI聚合工作台-0.5.4.exe`）
 - Mac 压缩包：`AIHub-0.5.4-Mac.zip`（`AI聚合工作台-0.5.4-Mac.zip`）
