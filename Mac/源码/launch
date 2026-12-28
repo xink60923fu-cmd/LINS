@@ -1,0 +1,35 @@
+#!/bin/bash
+set -eu
+umask 077
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+res="$(cd "$(dirname "$0")/../Resources" && pwd)"
+cd "$res"
+cache="$HOME/Library/Caches/AIHubMac"
+if [[ -L "$cache" ]]; then exit 1; fi
+mkdir -p "$cache"
+[[ -O "$cache" && -d "$cache" ]] || exit 1
+chmod 700 "$cache"
+bin="$cache/AIHub-0.5.4-$(uname -m)"
+if ! /usr/bin/sw_vers -productVersion | /usr/bin/awk -F. '{exit !($1>=14)}'; then
+  /usr/bin/osascript -e 'display alert "需要 macOS 14 或更高版本"'
+  exit 1
+fi
+if [[ -L "$bin" || -L "$cache/build.log" ]]; then exit 1; fi
+if [[ ! -x "$bin" || "$res/main.swift" -nt "$bin" ]]; then
+  if ! /usr/bin/xcrun --find swiftc >/dev/null 2>&1; then
+    /usr/bin/osascript -e 'display alert "首次启动需要 Apple 命令行工具" message "请在终端运行 xcode-select --install，安装后重新打开。也可以单独打开 studio.html 使用图片工具。"'
+    exit 1
+  fi
+  tmp=$(/usr/bin/mktemp -d "$cache/build.XXXXXXXX")
+  trap '/bin/rm -f "$tmp/program"; /bin/rmdir "$tmp"' EXIT
+  export MACOSX_DEPLOYMENT_TARGET=14.0
+  if ! /usr/bin/xcrun --sdk macosx swiftc -swift-version 5 -framework AppKit -framework WebKit "$res/main.swift" -o "$tmp/program" >"$cache/build.log" 2>&1; then
+    /usr/bin/osascript -e 'display alert "本机编译失败" message "请检查开发工具是否包含 macOS 14 或更新的 SDK。即将打开编译日志。"'
+    /usr/bin/open -t "$cache/build.log"
+    exit 1
+  fi
+  /bin/mv -f "$tmp/program" "$bin"
+  /bin/rmdir "$tmp"
+  trap - EXIT
+fi
+exec "$bin" "$res/studio.html" "$res/palette.html" "$res/AIHub.icns"
